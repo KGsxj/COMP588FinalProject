@@ -1,0 +1,7 @@
+accuracy,auc,ece,runtime_seconds,experiment,condition,method,trace_file
+0.771,0.732,0.079,19.17,Prior,sigma_0.1,HMC,outputs/traces/Prior_sigma_0.1_HMC.nc
+0.764,0.75,0.022,23.28,Prior,sigma_0.1,ADVI-MF,outputs/traces/Prior_sigma_0.1_ADVI.nc
+0.765,0.865,0.035,16.03,Prior,sigma_1.0,HMC,outputs/traces/Prior_sigma_1.0_HMC.nc
+0.941,0.939,0.058,4.07,Prior,sigma_1.0,ADVI-MF,outputs/traces/Prior_sigma_1.0_ADVI.nc
+0.8,0.781,0.091,26.73,Prior,sigma_10.0,HMC,outputs/traces/Prior_sigma_10.0_HMC.nc
+0.911,0.916,0.022,3.52,Prior,sigma_10.0,ADVI-MF,outputs/traces/Prior_sigma_10.0_ADVI.nc

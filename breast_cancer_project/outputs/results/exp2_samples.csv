@@ -1,0 +1,9 @@
+accuracy,auc,ece,runtime_seconds,experiment,condition,method,trace_file
+0.852,0.835,0.052,15.17,Sample Size,frac_0.25,HMC,outputs/traces/Sample_Size_frac_0.25_HMC.nc
+0.771,0.833,0.072,1.68,Sample Size,frac_0.25,ADVI-MF,outputs/traces/Sample_Size_frac_0.25_ADVI.nc
+0.843,0.805,0.085,15.09,Sample Size,frac_0.5,HMC,outputs/traces/Sample_Size_frac_0.5_HMC.nc
+0.876,0.742,0.1,1.85,Sample Size,frac_0.5,ADVI-MF,outputs/traces/Sample_Size_frac_0.5_ADVI.nc
+0.804,0.799,0.042,15.64,Sample Size,frac_0.75,HMC,outputs/traces/Sample_Size_frac_0.75_HMC.nc
+0.721,0.947,0.024,1.88,Sample Size,frac_0.75,ADVI-MF,outputs/traces/Sample_Size_frac_0.75_ADVI.nc
+0.739,0.795,0.043,16.02,Sample Size,frac_1.0,HMC,outputs/traces/Sample_Size_frac_1.0_HMC.nc
+0.888,0.751,0.056,2.08,Sample Size,frac_1.0,ADVI-MF,outputs/traces/Sample_Size_frac_1.0_ADVI.nc

@@ -1,0 +1,6 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Heavy trace data (shared via cloud drive instead)
+outputs/traces/*.nc
