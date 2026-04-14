@@ -69,6 +69,7 @@ def plot_reliability_diagram(
     y_true: np.ndarray,
     p_mean_dict: dict,          # { method_label : p_mean array }
     n_bins: int = 10,
+    min_bin_count: int = 5,
     title: str = "Reliability Diagram",
     save_path: str = None,
 ):
@@ -78,20 +79,43 @@ def plot_reliability_diagram(
     A well-calibrated model sits on the diagonal (y = x).
     Points below the diagonal → overconfident.
     Points above → underconfident.
+
+    Bins with fewer than min_bin_count samples are suppressed to avoid
+    spurious spikes from nearly-empty bins.  HMC (ref) is skipped when
+    its predictions are identical to HMC to avoid an invisible duplicate line.
     """
     fig, ax = plt.subplots(figsize=(6, 6))
 
     # Perfect calibration reference line
     ax.plot([0, 1], [0, 1], "k--", lw=1.2, label="Perfect calibration")
 
+    # Detect labels whose predictions are identical to "HMC (ref)" and skip them
+    ref_label = next((l for l in p_mean_dict if "hmc (ref)" in l.lower()), None)
+    seen_arrays = {}
+
+    # Style overrides so the two HMC variants are visually distinct
+    linestyles = {}
+    if ref_label:
+        linestyles[ref_label] = {"ls": "--", "ms": 5}
+
     for label, p_mean in p_mean_dict.items():
+        # Skip exact duplicates (e.g. HMC vs HMC ref when predictions match)
+        arr_key = p_mean.tobytes()
+        if arr_key in seen_arrays:
+            print(f"  [reliability] skipping '{label}' — identical predictions to '{seen_arrays[arr_key]}'")
+            continue
+        seen_arrays[arr_key] = label
+
         bin_centers, bin_accs, bin_counts = compute_reliability_data(
             y_true, p_mean, n_bins=n_bins
         )
-        mask = ~np.isnan(bin_accs)
+        # Suppress bins with too few samples
+        mask = (~np.isnan(bin_accs)) & (bin_counts >= min_bin_count)
+        style = linestyles.get(label, {"ls": "-", "ms": 6})
         ax.plot(
             bin_centers[mask], bin_accs[mask],
-            "o-", color=_color(label), label=label, lw=2, ms=6,
+            color=_color(label), label=label, lw=2,
+            marker="o", ms=style["ms"], linestyle=style["ls"],
         )
 
     ax.set_xlabel("Mean predicted probability", fontsize=12)
@@ -176,11 +200,16 @@ def plot_roc_curves(
     y_true: np.ndarray,
     p_mean_dict: dict,
     title: str = "ROC Curves",
+    zoom: bool = True,
     save_path: str = None,
 ):
-    """ROC curves for multiple methods overlaid on one axes."""
+    """ROC curves for multiple methods overlaid on one axes.
+
+    When zoom=True (default) the axes are tightened to the region where the
+    curves actually live (xlim 0–0.20, ylim 0.90–1.00), making near-perfect
+    classifiers easy to compare.  Set zoom=False for the standard 0–1 view.
+    """
     fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot([0, 1], [0, 1], "k--", lw=1)
 
     for label, p_mean in p_mean_dict.items():
         fpr, tpr, _ = roc_curve(y_true, p_mean)
@@ -188,11 +217,19 @@ def plot_roc_curves(
         ax.plot(fpr, tpr, color=_color(label), lw=2,
                 label=f"{label}  (AUC = {roc_auc:.3f})")
 
+    if zoom:
+        ax.set_xlim(0, 0.20)
+        ax.set_ylim(0.90, 1.00)
+        # Reference diagonal clipped to the zoomed region
+        ax.plot([0, 0.20], [0, 0.20], "k--", lw=1)
+    else:
+        ax.plot([0, 1], [0, 1], "k--", lw=1)
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+
     ax.set_xlabel("False Positive Rate", fontsize=12)
     ax.set_ylabel("True Positive Rate", fontsize=12)
     ax.set_title(title, fontsize=13)
     ax.legend(fontsize=10, loc="lower right")
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     fig.tight_layout()
     _savefig(fig, save_path)
     return fig
